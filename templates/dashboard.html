@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Online Quiz Platform{% endblock %}
+{% block content %}
+<section class="section">
+    <h1>Your Dashboard</h1>
+    <div class="grid-2">
+        <div>
+            <h2>Available Quizzes</h2>
+            {% if quizzes %}
+                <ul class="card-list">
+                    {% for quiz in quizzes %}
+                        <li class="card">
+                            <h3>{{ quiz.title }}</h3>
+                            <p>{{ quiz.description|default:"No description." }}</p>
+                            <p class="meta">Time limit: {{ quiz.time_limit_minutes }} minutes</p>
+                            <form method="post" action="{% url 'start_quiz' quiz.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">Start Quiz</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No quizzes available at the moment.</p>
+            {% endif %}
+        </div>
+        <div>
+            <h2>Your Recent Attempts</h2>
+            {% if attempts %}
+                <ul class="card-list">
+                    {% for attempt in attempts %}
+                        <li class="card">
+                            <h3>{{ attempt.quiz.title }}</h3>
+                            {% if attempt.completed_at %}
+                                <p>Score: {{ attempt.score }}/{{ attempt.total_questions }}</p>
+                                <p class="meta">Completed at {{ attempt.completed_at }}</p>
+                                <a href="{% url 'view_result' attempt.id %}" class="btn btn-small">View result</a>
+                            {% else %}
+                                <p class="meta">In progress since {{ attempt.started_at }}</p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You haven't taken any quizzes yet.</p>
+            {% endif %}
+
+            <h3>Analytics</h3>
+            <p>Total attempts: {{ total_attempts }}</p>
+            <p>Average score: {% if avg_score %}{{ avg_score }}%{% else %}N/A{% endif %}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} - Take Quiz{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="quiz-header">
+        <h1>{{ quiz.title }}</h1>
+        <div class="quiz-meta">
+            <span>Time left: <span id="timer" data-seconds="{{ time_left }}"></span></span>
+            <span>Total questions: {{ quiz.total_questions }}</span>
+        </div>
+    </div>
+    <form method="post" id="quiz-form">
+        {% csrf_token %}
+        {% for question in questions %}
+            <div class="question-card">
+                <h3>Q{{ forloop.counter }}. {{ question.text }}</h3>
+                <ul class="choices">
+                    {% for choice in question.choices.all %}
+                        <li>
+                            <label>
+                                <input type="radio"
+                                       name="question_{{ question.id }}"
+                                       value="{{ choice.id }}">
+                                {{ choice.text }}
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Submit Quiz</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quiz_timer.js' %}"></script>
+{% endblock %}
+

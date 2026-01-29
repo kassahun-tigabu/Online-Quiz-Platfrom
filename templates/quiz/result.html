@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result - {{ attempt.quiz.title }}{% endblock %}
+{% block content %}
+<section class="section">
+    <h1>Result: {{ attempt.quiz.title }}</h1>
+    <div class="card">
+        <p>Score: {{ attempt.score }} / {{ attempt.total_questions }} ({{ percent }}%)</p>
+        {% if attempt.duration_seconds %}
+            <p>Duration: {{ attempt.duration_seconds }} seconds</p>
+        {% endif %}
+        <p>Completed at: {{ attempt.completed_at }}</p>
+    </div>
+    <h2>Review</h2>
+    <ol class="card-list">
+        {% for answer in answers %}
+            <li class="card">
+                <p><strong>{{ answer.question.text }}</strong></p>
+                <p>Your answer: {{ answer.selected_choice.text if answer.selected_choice }} -
+                    {% if answer.is_correct %}
+                        <span class="badge badge-success">Correct</span>
+                    {% else %}
+                        <span class="badge badge-danger">Incorrect</span>
+                    {% endif %}
+                </p>
+            </li>
+        {% endfor %}
+    </ol>
+    <a href="{% url 'dashboard' %}" class="btn">Back to Dashboard</a>
+</section>
+{% endblock %}
+

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Questions - {{ quiz.title }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Questions for {{ quiz.title }}</h1>
+        <a href="{% url 'admin_question_create' quiz.id %}" class="btn btn-primary">Add Question</a>
+    </div>
+    {% if questions %}
+        <ul class="card-list">
+            {% for question in questions %}
+                <li class="card">
+                    <div class="card-header">
+                        <h3>{{ question.text }}</h3>
+                        <div>
+                            <a href="{% url 'admin_question_edit' quiz.id question.id %}" class="btn btn-small">Edit</a>
+                            <form method="post" action="{% url 'admin_question_delete' quiz.id question.id %}"
+                                  class="inline-form"
+                                  onsubmit="return confirm('Delete this question?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <h4>Choices</h4>
+                    <ul class="choices">
+                        {% for choice in question.choices.all %}
+                            <li>
+                                {% if choice.is_correct %}
+                                    <span class="badge badge-success">Correct</span>
+                                {% endif %}
+                                {{ choice.text }}
+                                <a href="{% url 'admin_choice_edit' choice.id %}" class="btn btn-tiny">Edit</a>
+                                <form method="post" action="{% url 'admin_choice_delete' choice.id %}" class="inline-form"
+                                      onsubmit="return confirm('Delete this choice?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-tiny btn-danger">X</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{% url 'admin_choice_create' question.id %}" class="btn btn-small">Add Choice</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No questions yet.</p>
+    {% endif %}
+    <a href="{% url 'admin_quiz_list' %}" class="btn btn-outline">Back to quizzes</a>
+</section>
+{% endblock %}
+

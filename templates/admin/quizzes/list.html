@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Admin - Quizzes{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Manage Quizzes</h1>
+        <a href="{% url 'admin_quiz_create' %}" class="btn btn-primary">Create Quiz</a>
+    </div>
+    {% if quizzes %}
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Time Limit</th>
+                <th>Active</th>
+                <th>Created By</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for quiz in quizzes %}
+                <tr>
+                    <td>{{ quiz.title }}</td>
+                    <td>{{ quiz.time_limit_minutes }} min</td>
+                    <td>{{ quiz.is_active|yesno:"Yes,No" }}</td>
+                    <td>{{ quiz.created_by.username }}</td>
+                    <td>
+                        <a href="{% url 'admin_question_list' quiz.id %}" class="btn btn-small">Questions</a>
+                        <a href="{% url 'admin_quiz_edit' quiz.id %}" class="btn btn-small">Edit</a>
+                        <form method="post" action="{% url 'admin_quiz_delete' quiz.id %}" class="inline-form"
+                              onsubmit="return confirm('Delete this quiz?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No quizzes yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
